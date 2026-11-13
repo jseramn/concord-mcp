@@ -16,11 +16,13 @@ const JSON_TARGETS: readonly string[] = [
   join('.cursor', 'mcp.json'),
   join('.agents', 'mcp_config.json'),
   join('.github', 'mcp.json'),
+  join('.junie', 'mcp', 'mcp.json'),
 ];
 /** Harness kind each project file pins, for files only one harness reads. */
 const PINNED_KINDS: ReadonlyMap<string, string> = new Map([
   [join('.agents', 'mcp_config.json'), 'antigravity'],
   [join('.github', 'mcp.json'), 'copilot-cli'],
+  [join('.junie', 'mcp', 'mcp.json'), 'junie'],
 ]);
 const GEMINI_CONFIG_PATH = join('.gemini', 'settings.json');
 const GROK_CONFIG_PATH = join('.grok', 'config.toml');

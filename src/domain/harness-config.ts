@@ -16,6 +16,7 @@ export const harnessNames = [
   'antigravity',
   'copilot-cli',
   'devin',
+  'junie',
 ] as const;
 export type HarnessName = (typeof harnessNames)[number];
 
@@ -255,6 +256,24 @@ export const HARNESS_CONFIGS: Record<HarnessName, HarnessConfig> = {
     installedDetail: 'Devin CLI hooks register sessions and inject inbox messages on user prompts.',
     unsupportedDetail: 'Devin CLI must be v3000.3 or newer for dedicated MCP config files.',
   },
+  junie: {
+    name: 'junie',
+    executable: 'junie',
+    minimumVersion: [26, 11, 0],
+    defaultCapability: busyPull,
+    monitorCapability: busyPull,
+    monitor: {
+      kind: 'harness-monitor',
+      lifecycle: 'one-shot',
+      completion: 'native',
+      background: false,
+      verified: true,
+    },
+    installedCapabilities: ['pull', 'busy'],
+    installedDetail:
+      'Concord MCP server and lifecycle hooks are registered with Junie (~/.junie/config.json).',
+    unsupportedDetail: 'Junie does not meet the verified MCP baseline (26.11.0).',
+  },
 };
 
 const fallbackCapability: EndpointCapability = {
@@ -302,5 +321,9 @@ then immediately start a fresh background monitor.
 
 In Antigravity, start exactly one background command for \`${antigravity}\`
 and end the turn without waiting on it. Its completion wakes the idle session:
-answer the peer message, then immediately start a fresh background monitor.`;
+answer the peer message, then immediately start a fresh background monitor.
+
+In Junie CLI, lifecycle hooks are registered in \`~/.junie/config.json\`. Concord
+auto-registers session identity on \`SessionStart\`, drains pending peer messages
+on \`UserPromptSubmit\`, and cleans up on \`SessionEnd\`.`;
 }

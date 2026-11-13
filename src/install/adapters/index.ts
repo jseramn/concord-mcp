@@ -20,6 +20,15 @@ import {
   removeDevinUserHooks,
 } from '../devin-user-hooks.js';
 import { devinHooksInstalled } from '../devin-hooks.js';
+import {
+  installJunieHooks,
+  removeJunieHooks,
+} from '../junie-hooks.js';
+import {
+  installJunieMcpConfig,
+  statusJunie,
+  uninstallJunieMcpConfig,
+} from '../junie-config.js';
 import { installCodexHooks, installCodexMcpConfig, uninstallCodexConfig } from '../codex-config.js';
 import {
   copilotConfigInstalled,
@@ -711,6 +720,7 @@ function statusDevin(env: NodeJS.ProcessEnv, repoRoot?: string): AdapterReport {
   };
 }
 
+
 export function statusGlobalAdapters(
   env: NodeJS.ProcessEnv = process.env,
   repoRoot?: string,
@@ -750,6 +760,8 @@ export function statusAdapter(
       return statusCopilot(env);
     case 'devin':
       return statusDevin(env, repoRoot);
+    case 'junie':
+      return statusJunie(env);
   }
 }
 
@@ -862,6 +874,15 @@ export function installAdapter(
       }
       return;
     }
+    case 'junie': {
+      const version = versionTuple(run(executable, ['--version'], env).output);
+      if (version === undefined || !atLeast(version, HARNESS_CONFIGS.junie.minimumVersion)) {
+        return;
+      }
+      installJunieMcpConfig(env);
+      installJunieHooks(env);
+      return;
+    }
   }
 }
 
@@ -940,6 +961,8 @@ export function uninstallGlobalAdapters(env: NodeJS.ProcessEnv = process.env): A
   }
   uninstallDevinMcpConfig(env);
   removeDevinUserHooks(env);
+  uninstallJunieMcpConfig(env);
+  removeJunieHooks(env);
   const statePath = join(userHome(env), '.concord', 'adapters.json');
   if (existsSync(statePath)) rmSync(statePath);
   return statusGlobalAdapters(env);
